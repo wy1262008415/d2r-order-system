@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>暗黑2重置版 - 赞助装备工单系统</title>
+    <style>
+:root {
+  color-scheme: dark;
+  --bg: #07121d;
+  --panel: #0f1b2d;
+  --panel-2: #15253d;
+  --border: #2a3f5d;
+  --text: #f5f7fb;
+  --muted: #9db0c7;
+  --primary: #5aa0ff;
+  --primary-strong: #2f79df;
+  --success: #2ec27e;
+  --warning: #ffb020;
+  --danger: #ff5f5f;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: "Microsoft YaHei", Arial, sans-serif;
+  background: linear-gradient(135deg, #08131f, #12233b);
+  color: var(--text);
+  min-height: 100vh;
+}
+button, input, textarea, select { font: inherit; }
+.app { max-width: 1280px; margin: 0 auto; padding: 24px; }
+.header { background: rgba(15, 27, 45, 0.9); border: 1px solid var(--border); border-radius: 18px; padding: 20px 24px; box-shadow: 0 10px 30px rgba(0,0,0,0.25); }
+.header-content { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+.logo { display: flex; align-items: center; gap: 12px; }
+.logo-icon { font-size: 28px; }
+.logo h1 { margin: 0; font-size: 22px; }
+.header-stats { display: flex; gap: 10px; flex-wrap: wrap; }
+.stat-chip { background: var(--panel-2); border: 1px solid var(--border); border-radius: 999px; padding: 8px 12px; color: var(--muted); font-size: 13px; }
+.main { margin-top: 20px; }
+.toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+.search-box, .filter-box, .backup-box { display: flex; gap: 8px; align-items: center; }
+.search-box input, .filter-box select, .form-group input, .form-group textarea, .form-group select {
+  width: 100%; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; background: var(--panel); color: var(--text); outline: none;
+}
+.search-box input:focus, .filter-box select:focus, .form-group input:focus, .form-group textarea:focus, .form-group select:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 2px rgba(90,160,255,0.2);
+}
+.btn { border: 0; border-radius: 10px; padding: 10px 14px; cursor: pointer; transition: transform .15s ease, background .2s ease; }
+.btn:hover { transform: translateY(-1px); }
+.btn-primary { background: linear-gradient(135deg, var(--primary), var(--primary-strong)); color: white; }
+.btn-secondary { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); }
+.btn-danger { background: rgba(255,95,95,.16); color: #ffb8b8; border: 1px solid rgba(255,95,95,.3); }
+.order-list { display: grid; gap: 12px; }
+.order-card { background: rgba(15,27,45,0.95); border: 1px solid var(--border); border-radius: 16px; padding: 16px; box-shadow: 0 8px 20px rgba(0,0,0,0.18); }
+.order-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 10px; }
+.order-title { display: flex; flex-direction: column; gap: 4px; }
+.order-id { color: var(--primary); font-weight: 700; }
+.order-meta { color: var(--muted); font-size: 13px; }
+.badge { display: inline-block; padding: 6px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; color: white; }
+.badge.pending { background: var(--warning); }
+.badge.delivering { background: var(--primary); }
+.badge.delivered { background: var(--success); }
+.order-body { color: var(--muted); display: grid; gap: 6px; }
+.order-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.empty-state { text-align: center; padding: 36px 20px; background: rgba(15,27,45,0.95); border: 1px dashed var(--border); border-radius: 16px; color: var(--muted); }
+.empty-icon { font-size: 34px; margin-bottom: 8px; }
+.modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.65); display: none; align-items: center; justify-content: center; padding: 20px; z-index: 1000; }
+.modal-overlay.open { display: flex; }
+.modal { width: min(760px, 100%); max-height: 90vh; overflow: auto; background: var(--panel); border: 1px solid var(--border); border-radius: 18px; box-shadow: 0 20px 50px rgba(0,0,0,0.35); }
+.modal-header { display: flex; justify-content: space-between; align-items: center; padding: 16px 20px; border-bottom: 1px solid var(--border); }
+.modal-close { border: 0; background: transparent; color: var(--text); font-size: 22px; cursor: pointer; }
+.modal-body { padding: 18px 20px 20px; }
+.form-group { margin-bottom: 12px; }
+.form-group label { display: block; margin-bottom: 6px; color: var(--muted); font-size: 14px; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.form-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; }
+.required { color: var(--danger); margin-left: 2px; }
+.note { font-size: 13px; color: var(--muted); margin-top: 8px; }
+.price-box { background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; color: #ffe082; font-weight: 700; }
+.property-grid { display: grid; gap: 8px; }
+.toast { position: fixed; right: 20px; bottom: 20px; background: rgba(20, 30, 46, 0.95); border: 1px solid var(--border); color: var(--text); padding: 12px 14px; border-radius: 10px; box-shadow: 0 8px 20px rgba(0,0,0,.25); opacity: 0; transform: translateY(10px); pointer-events: none; transition: all .25s ease; z-index: 1100; }
+.toast.show { opacity: 1; transform: translateY(0); }
+@media (max-width: 700px) { .form-row { grid-template-columns: 1fr; } .toolbar { align-items: stretch; } }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <header class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <span class="logo-icon">⚔️</span>
+                    <h1>暗黑2重置版 · 赞助装备工单系统</h1>
+                </div>
+                <div class="header-stats" id="headerStats"></div>
+            </div>
+        </header>
+
+        <main class="main">
+            <div class="toolbar">
+                <button class="btn btn-primary" onclick="openModal()">
+                    <span>＋</span> 新建工单
+                </button>
+                <div class="search-box">
+                    <input type="text" id="searchInput" placeholder="搜索工单号、赞助人、装备名称..." oninput="renderOrders()">
+                </div>
+                <div class="filter-box">
+                    <select id="statusFilter" onchange="renderOrders()">
+                        <option value="all">全部状态</option>
+                        <option value="pending">待处理</option>
+                        <option value="delivering">待交货</option>
+                        <option value="delivered">已交货</option>
+                    </select>
+                </div>
+                <div class="backup-box">
+                    <button class="btn btn-secondary" onclick="exportBackup()">📥 导出备份</button>
+                    <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackup(event)">
+                    <button class="btn btn-secondary" onclick="document.getElementById('importFile').click()">📤 导入备份</button>
+                </div>
+            </div>
+
+            <div class="order-list" id="orderList">
+                <div class="empty-state" id="emptyState">
+                    <div class="empty-icon">📋</div>
+                    <p>暂无工单</p>
+                    <p class="empty-hint">点击「新建工单」开始创建赞助装备订单</p>
+                </div>
+            </div>
+        </main>
+
+        <div class="modal-overlay" id="modalOverlay" onclick="closeModalOutside(event)">
+            <div class="modal">
+                <div class="modal-header">
+                    <h2 id="modalTitle">新建工单</h2>
+                    <button class="modal-close" onclick="closeModal()">✕</button>
+                </div>
+                <form class="modal-body" id="orderForm" onsubmit="saveOrder(event)">
+                    <input type="hidden" id="editId">
+                    <div class="form-group">
+                        <label>赞助人 <span class="required">*</span></label>
+                        <input type="text" id="sponsorName" required placeholder="请输入赞助人名称">
+                    </div>
+                    <div class="form-group">
+                        <label>赞助/冠名装备名称 <span class="required">*</span></label>
+                        <input type="text" id="equipmentName" required placeholder="请输入装备名称">
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>装备品质</label>
+                            <select id="equipmentQuality" onchange="onQualityChange()">
+                                <option value="史诗">史诗</option>
+                                <option value="传奇">传奇</option>
+                                <option value="神话">神话</option>
+                                <option value="至尊">至尊</option>
+                                <option value="王者">王者</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>职业选择</label>
+                            <select id="equipmentProfession" onchange="onQualityChange()">
+                                <option value="野蛮人">野蛮人</option>
+                                <option value="女巫">女巫</option>
+                                <option value="刺客">刺客</option>
+                                <option value="亚马逊">亚马逊</option>
+                                <option value="圣骑士">圣骑士</option>
+                                <option value="德鲁伊">德鲁伊</option>
+                                <option value="术士">术士</option>
+                                <option value="死灵法师">死灵法师</option>
+                                <option value="通用">通用</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>装备条数</label>
+                            <select id="equipmentCount"></select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>价格</label>
+                        <div id="priceBox" class="price-box">请选择品质</div>
+                    </div>
+                    <div class="form-group">
+                        <label>属性</label>
+                        <div id="propertyFields" class="property-grid"></div>
+                        <div class="note">属性内容后续可继续添加，当前以默认选项展示。</div>
+                    </div>
+                    <div class="form-group">
+                        <label>完成情况</label>
+                        <select id="orderStatus">
+                            <option value="pending">待处理</option>
+                            <option value="delivering">待交货</option>
+                            <option value="delivered">已交货</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>备注</label>
+                        <textarea id="orderRemark" rows="2" placeholder="其他备注信息..."></textarea>
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-secondary" onclick="closeModal()">取消</button>
+                        <button type="submit" class="btn btn-primary">保存工单</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="modal-overlay" id="passwordOverlay">
+            <div class="modal password-modal">
+                <div class="modal-header">
+                    <h2>请输入密码</h2>
+                    <button class="modal-close" onclick="closePasswordModal()">✕</button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label>密码</label>
+                        <input type="password" id="passwordInput" placeholder="请输入密码">
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-secondary" onclick="closePasswordModal()">取消</button>
+                        <button type="button" class="btn btn-primary" onclick="confirmPasswordAction()">确认</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+const STORAGE_KEY = 'd2r-sponsor-orders';
+const QUALITY_CONFIG = {
+  史诗: { count: 5, price: 80, properties: ['攻击力', '暴击率', '生命值', '护甲', '速度'] },
+  传奇: { count: 6, price: 150, properties: ['攻击力', '暴击率', '生命值', '护甲', '速度', '冷却缩减'] },
+  神话: { count: 7, price: 198, properties: ['攻击力', '暴击率', '生命值', '护甲', '速度', '冷却缩减', '技能强度'] },
+  至尊: { count: 8, price: 268, properties: ['攻击力', '暴击率', '生命值', '护甲', '速度', '冷却缩减', '技能强度', '元素抗性'] },
+  王者: { count: 9, price: 328, properties: ['攻击力', '暴击率', '生命值', '护甲', '速度', '冷却缩减', '技能强度', '元素抗性', '暴击伤害'] }
+};
+const PROFESSIONS = ['野蛮人', '女巫', '刺客', '亚马逊', '圣骑士', '德鲁伊', '术士', '死灵法师', '通用'];
+const UNIVERSAL_EXTRA = 30;
+const PROPERTY_BASE_VALUES = [
+  '物理减伤50',
+  '魔法减伤50',
+  '法力200',
+  '血量200',
+  '法力百分比20',
+  '血量百分比20',
+  '格挡30',
+  '冰伤70',
+  '电伤70',
+  '火伤70',
+  '雷伤70',
+  '毒伤70',
+  '魔伤70',
+  '冰抗55',
+  '电抗55',
+  '毒抗55',
+  '火抗55',
+  '全抗30',
+  '冰抗上限15',
+  '火抗上限15',
+  '毒抗上限15',
+  '电抗上限15',
+  '攻速40',
+  '施法40',
+  '吸血10',
+  '吸蓝10',
+  '移速20',
+  '幸运值70',
+  '全技能2',
+  '职业技能3',
+  '冰技能伤害50',
+  '火技能伤害50',
+  '毒技能伤害50',
+  '电技能伤害50',
+  '冰减抗40',
+  '火减抗40',
+  '毒减抗40',
+  '电减抗40',
+  '不冻结',
+  '致命30',
+  '压碎30',
+  '光环技能【备注】12',
+  '攻击触发技能【备注】10',
+  '被击触发技能【备注】10',
+  '伤害加深300',
+  '普通伤害200',
+  '破免【备注】'
+];
+const QUALITY_SCALE = { 史诗: 0.8, 传奇: 0.9, 神话: 1, 至尊: 1.1, 王者: 1.2 };
+let orders = [];
+let editingId = null;
+let pendingPasswordAction = null;
+
+function init() {
+  loadOrders();
+  bindEvents();
+  resetForm();
+  renderOrders();
+  updateStats();
+}
+
+function bindEvents() {
+  document.getElementById('equipmentQuality').addEventListener('change', onQualityChange);
+  document.getElementById('equipmentProfession').addEventListener('change', onQualityChange);
+}
+
+function loadOrders() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    orders = saved ? JSON.parse(saved) : [];
+  } catch (error) {
+    console.error('读取工单失败', error);
+    orders = [];
+  }
+}
+
+function saveOrders() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(orders));
+}
+
+function generateOrderId() {
+  const date = new Date();
+  const pad = (n) => String(n).padStart(2, '0');
+  return `D2R-${date.getFullYear()}${pad(date.getMonth() + 1)}${pad(date.getDate())}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
+}
+
+function resetForm() {
+  const form = document.getElementById('orderForm');
+  form.reset();
+  document.getElementById('editId').value = '';
+  document.getElementById('orderStatus').value = 'pending';
+  document.getElementById('equipmentQuality').value = '史诗';
+  document.getElementById('equipmentProfession').value = '野蛮人';
+  onQualityChange();
+  document.getElementById('orderRemark').value = '';
+}
+
+function openModal(id = null) {
+  editingId = id;
+  const modal = document.getElementById('modalOverlay');
+  const title = document.getElementById('modalTitle');
+  resetForm();
+
+  if (id) {
+    const target = orders.find((item) => item.id === id);
+    if (!target) return;
+    title.textContent = '编辑工单';
+    document.getElementById('editId').value = target.id;
+    document.getElementById('sponsorName').value = target.sponsorName || '';
+    document.getElementById('equipmentName').value = target.equipmentName || '';
+    document.getElementById('equipmentQuality').value = target.equipmentQuality || '史诗';
+    document.getElementById('equipmentProfession').value = target.equipmentProfession || '野蛮人';
+    document.getElementById('equipmentCount').value = String(target.equipmentCount || 5);
+    document.getElementById('orderStatus').value = target.orderStatus || 'pending';
+    document.getElementById('orderRemark').value = target.orderRemark || '';
+    onQualityChange(Array.isArray(target.properties) ? target.properties : []);
+  } else {
+    title.textContent = '新建工单';
+  }
+
+  modal.classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('open');
+  editingId = null;
+}
+
+function closeModalOutside(event) {
+  if (event.target.id === 'modalOverlay') closeModal();
+}
+
+function onQualityChange(existingProperties = []) {
+  const quality = document.getElementById('equipmentQuality').value;
+  const config = QUALITY_CONFIG[quality];
+  if (!config) return;
+  const countSelect = document.getElementById('equipmentCount');
+  countSelect.innerHTML = `<option value="${config.count}">${config.count}条</option>`;
+  countSelect.value = String(config.count);
+  const priceBox = document.getElementById('priceBox');
+  priceBox.innerHTML = `<strong>${calculatePrice()} RMB</strong>`;
+
+  const propertyFields = document.getElementById('propertyFields');
+  const options = getPropertiesByQuality(quality);
+  propertyFields.innerHTML = '';
+  for (let index = 0; index < config.count; index += 1) {
+    const select = document.createElement('select');
+    select.className = 'property-select';
+    select.innerHTML = [`
+      <option value="">请选择属性</option>
+      ${options.map((option) => `<option value="${escapeHtml(option)}">${escapeHtml(option)}</option>`).join('')}
+    `].join('');
+    select.value = existingProperties[index] || '';
+    propertyFields.appendChild(select);
+  }
+}
+
+function saveOrder(event) {
+  event.preventDefault();
+  const orderId = document.getElementById('editId').value || generateOrderId();
+  const properties = Array.from(document.querySelectorAll('#propertyFields select')).map((select) => select.value).filter(Boolean);
+  const data = {
+    id: orderId,
+    sponsorName: document.getElementById('sponsorName').value.trim(),
+    equipmentName: document.getElementById('equipmentName').value.trim(),
+    equipmentQuality: document.getElementById('equipmentQuality').value,
+    equipmentProfession: document.getElementById('equipmentProfession').value,
+    equipmentCount: Number(document.getElementById('equipmentCount').value || 0),
+    price: calculatePrice(),
+    properties,
+    orderStatus: document.getElementById('orderStatus').value,
+    orderRemark: document.getElementById('orderRemark').value.trim(),
+    createdAt: document.getElementById('editId').value ? orders.find((item) => item.id === document.getElementById('editId').value)?.createdAt || new Date().toISOString() : new Date().toISOString()
+  };
+
+  if (!data.sponsorName || !data.equipmentName) {
+    showToast('请完整填写赞助人和装备名称');
+    return;
+  }
+
+  if (editingId) {
+    orders = orders.map((item) => item.id === editingId ? data : item);
+  } else {
+    orders.unshift(data);
+  }
+
+  saveOrders();
+  renderOrders();
+  updateStats();
+  closeModal();
+  showToast('工单已保存');
+}
+
+function exportOrderHtml(orderId) {
+  const order = orders.find((item) => item.id === orderId);
+  if (!order) return;
+  const html = buildExportHtml(order);
+  downloadFile(html, `${order.id}.html`, 'text/html');
+}
+
+function downloadFile(content, filename, type) {
+  const blob = new Blob([content], { type });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+function exportBackup() {
+  if (!orders.length) {
+    showToast('暂无工单数据');
+    return;
+  }
+  const data = JSON.stringify(orders, null, 2);
+  const date = new Date();
+  const filename = `d2r-orders-backup-${date.getFullYear()}${String(date.getMonth() + 1).padStart(2, '0')}${String(date.getDate()).padStart(2, '0')}.json`;
+  downloadFile(data, filename, 'application/json');
+  showToast('备份已导出');
+}
+
+function importBackup(event) {
+  const file = event.target.files?.[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (!Array.isArray(data)) {
+        showToast('无效的备份文件');
+        return;
+      }
+      orders = data;
+      saveOrders();
+      renderOrders();
+      updateStats();
+      showToast('备份已导入');
+    } catch {
+      showToast('备份文件解析失败');
+    }
+  };
+  reader.readAsText(file);
+  event.target.value = '';
+}
+
+function buildExportHtml(order) {
+  const properties = (order.properties || getPropertiesByQuality(order.equipmentQuality || '神话')).map((value, index) => `<li>属性${index + 1}：${escapeHtml(value || '未填写')}</li>`).join('');
+  return `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>${escapeHtml(order.id || '工单')}</title>
+  <style>body{font-family:Microsoft YaHei,Arial,sans-serif;padding:24px;color:#111;background:#fff;} .card{border:1px solid #ddd;border-radius:12px;padding:20px;max-width:900px;margin:auto;} .title{font-size:28px;font-weight:700;margin-bottom:16px;} .row{margin:8px 0;} .label{font-weight:700;color:#333;} .badge{display:inline-block;padding:6px 10px;border-radius:999px;background:#0f6fff;color:white;}</style>
+</head>
+<body>
+  <div class="card">
+    <div class="title">暗黑2重置版赞助装备工单</div>
+    <div class="row"><span class="label">工单编号：</span>${escapeHtml(order.id || '')}</div>
+    <div class="row"><span class="label">赞助人：</span>${escapeHtml(order.sponsorName || '')}</div>
+    <div class="row"><span class="label">装备名称：</span>${escapeHtml(order.equipmentName || '')}</div>
+    <div class="row"><span class="label">装备品质：</span>${escapeHtml(order.equipmentQuality || '')}</div>
+    <div class="row"><span class="label">职业：</span>${escapeHtml(order.equipmentProfession || '')}</div>
+    <div class="row"><span class="label">装备条数：</span>${escapeHtml(String(order.equipmentCount || 0))}条</div>
+    <div class="row"><span class="label">价格：</span>${escapeHtml(String(order.price || 0))} RMB</div>
+    <div class="row"><span class="label">完成情况：</span><span class="badge">${escapeHtml(getStatusText(order.orderStatus))}</span></div>
+    <div class="row"><span class="label">属性：</span><ul>${properties}</ul></div>
+    <div class="row"><span class="label">备注：</span>${escapeHtml(order.orderRemark || '无')}</div>
+  </div>
+</body>
+</html>`;
+}
+
+function scalePropertyValue(value, scale) {
+  return value.replace(/\d+/g, (match) => String(Math.round(Number(match) * scale)));
+}
+
+function getPropertiesByQuality(quality) {
+  const scale = QUALITY_SCALE[quality] || 1;
+  return PROPERTY_BASE_VALUES.map((value) => scalePropertyValue(value, scale));
+}
+
+function calculatePrice() {
+  const quality = document.getElementById('equipmentQuality').value;
+  const profession = document.getElementById('equipmentProfession')?.value || '';
+  const basePrice = QUALITY_CONFIG[quality]?.price || 0;
+  const isUniversal = profession === '通用';
+  return basePrice + (isUniversal ? UNIVERSAL_EXTRA : 0);
+}
+
+function renderOrders() {
+  const list = document.getElementById('orderList');
+  const search = document.getElementById('searchInput').value.trim().toLowerCase();
+  const status = document.getElementById('statusFilter').value;
+  const filtered = orders.filter((order) => {
+    const matchesSearch = !search || [order.id, order.sponsorName, order.equipmentName, order.orderRemark].join(' ').toLowerCase().includes(search);
+    const matchesStatus = status === 'all' || order.orderStatus === status;
+    return matchesSearch && matchesStatus;
+  });
+
+  if (!filtered.length) {
+    list.innerHTML = `
+      <div class="empty-state">
+        <div class="empty-icon">📋</div>
+        <p>暂无工单</p>
+        <p class="empty-hint">点击「新建工单」开始创建赞助装备订单</p>
+      </div>`;
+    return;
+  }
+
+  list.innerHTML = filtered.map((order) => `
+    <div class="order-card">
+      <div class="order-head">
+        <div class="order-title">
+          <span class="order-id">${escapeHtml(order.id)}</span>
+          <span class="order-meta">赞助人：${escapeHtml(order.sponsorName || '未填写')} · 装备：${escapeHtml(order.equipmentName || '未填写')}</span>
+        </div>
+        <span class="badge ${order.orderStatus || 'pending'}">${getStatusText(order.orderStatus)}</span>
+      </div>
+      <div class="order-body">
+        <div>品质：${escapeHtml(order.equipmentQuality || '未填写')} · 职业：${escapeHtml(order.equipmentProfession || '未填写')}</div>
+        <div>条数：${escapeHtml(String(order.equipmentCount || 0))}条 · 价格：${escapeHtml(String(order.price || 0))} RMB</div>
+        <div>属性：${escapeHtml((order.properties || []).filter(Boolean).join(' / ') || '未填写')}</div>
+        <div>备注：${escapeHtml(order.orderRemark || '无')}</div>
+        <div>创建时间：${formatTime(order.createdAt)}</div>
+      </div>
+      <div class="order-actions">
+        <button class="btn btn-primary" onclick="requestPassword('edit', '${order.id}')">编辑</button>
+        <button class="btn btn-danger" onclick="requestPassword('delete', '${order.id}')">删除</button>
+        <button class="btn btn-secondary" onclick="exportOrderHtml('${order.id}')">导出</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function requestPassword(action, id) {
+  pendingPasswordAction = { action, id };
+  document.getElementById('passwordInput').value = '';
+  document.getElementById('passwordOverlay').classList.add('open');
+}
+
+function closePasswordModal() {
+  document.getElementById('passwordOverlay').classList.remove('open');
+  pendingPasswordAction = null;
+}
+
+function confirmPasswordAction() {
+  const password = document.getElementById('passwordInput').value;
+  if (password !== '191114') {
+    showToast('密码错误');
+    closePasswordModal();
+    return;
+  }
+  const action = pendingPasswordAction?.action;
+  const id = pendingPasswordAction?.id;
+  closePasswordModal();
+  if (action === 'edit') {
+    openModal(id);
+  } else if (action === 'delete') {
+    deleteOrder(id);
+  }
+}
+
+function deleteOrder(id) {
+  orders = orders.filter((item) => item.id !== id);
+  saveOrders();
+  renderOrders();
+  updateStats();
+  showToast('工单已删除');
+}
+
+function updateStats() {
+  const stats = document.getElementById('headerStats');
+  const pending = orders.filter((item) => item.orderStatus === 'pending').length;
+  const delivering = orders.filter((item) => item.orderStatus === 'delivering').length;
+  const delivered = orders.filter((item) => item.orderStatus === 'delivered').length;
+  stats.innerHTML = `
+    <span class="stat-chip">总工单：${orders.length}</span>
+    <span class="stat-chip">待处理：${pending}</span>
+    <span class="stat-chip">待交货：${delivering}</span>
+    <span class="stat-chip">已交货：${delivered}</span>`;
+}
+
+function getStatusText(status) {
+  const map = { pending: '待处理', delivering: '待交货', delivered: '已交货' };
+  return map[status] || '待处理';
+}
+
+function formatTime(value) {
+  if (!value) return '未记录';
+  const date = new Date(value);
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')} ${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
+}
+
+function escapeHtml(value) {
+  return String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function showToast(message) {
+  let toast = document.getElementById('toast');
+  if (!toast) {
+    toast = document.createElement('div');
+    toast.id = 'toast';
+    toast.className = 'toast';
+    document.body.appendChild(toast);
+  }
+  toast.textContent = message;
+  toast.classList.add('show');
+  clearTimeout(showToast.timer);
+  showToast.timer = setTimeout(() => toast.classList.remove('show'), 2200);
+}
+
+window.openModal = openModal;
+window.closeModal = closeModal;
+window.closeModalOutside = closeModalOutside;
+window.saveOrder = saveOrder;
+window.deleteOrder = deleteOrder;
+window.renderOrders = renderOrders;
+window.onQualityChange = onQualityChange;
+window.requestPassword = requestPassword;
+window.closePasswordModal = closePasswordModal;
+window.confirmPasswordAction = confirmPasswordAction;
+
+document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
